@@ -33,15 +33,26 @@ void ProblemGenerator(MeshBlock *pmb, ParameterInput *pin) {
 
   const auto iprob = pin->GetInteger("problem/diffusion", "iprob");
   PARTHENON_REQUIRE_THROWS(mhd_enabled || !(iprob == 0 || iprob == 1 || iprob == 2 ||
-                                            iprob == 10 || iprob == 20 || iprob == 40),
+                                            iprob == 10 || iprob == 11 || iprob == 20 ||
+                                            iprob == 40),
                            "Selected iprob for diffusion pgen requires MHD enabled.")
   Real t0 = 0.5;
   Real diff_coeff = 0.0;
   Real amp = 1e-6;
+  Real x1min = 0.0;
+  Real wave_number = 0.0;
   // Get common parameters for Gaussian profile
   if ((iprob == 10) || (iprob == 30) || (iprob == 40)) {
     t0 = pin->GetOrAddReal("problem/diffusion", "t0", t0);
     amp = pin->GetOrAddReal("problem/diffusion", "amp", amp);
+  }
+  if (iprob == 11) {
+    amp = pin->GetOrAddReal("problem/diffusion", "amp", amp);
+    const auto mode = pin->GetOrAddInteger("problem/diffusion", "mode", 1);
+    PARTHENON_REQUIRE(mode > 0, "Sinusoidal diffusion mode must be positive.")
+    x1min = pin->GetReal("parthenon/mesh", "x1min");
+    const auto x1max = pin->GetReal("parthenon/mesh", "x1max");
+    wave_number = 2.0 * M_PI * mode / (x1max - x1min);
   }
   // Heat diffusion of 1D Gaussian
   if (iprob == 10) {
@@ -100,6 +111,13 @@ void ProblemGenerator(MeshBlock *pmb, ParameterInput *pin) {
           eint = 1 + amp / std::sqrt(4. * M_PI * eff_diff_coeff * t0) *
                          std::exp(-(std::pow(coords.Xc<1>(i), 2.)) /
                                   (4. * eff_diff_coeff * t0));
+          // Periodic sinusoidal conduction eigenmode with an x1 wavevector.
+        } else if (iprob == 11) {
+          u(IB1, k, j, i) = Bx;
+          u(IB2, k, j, i) = By;
+          // The small-amplitude limit follows the analytic decay in Athena-Aniso
+          // (Albery & Pittard 2026, arXiv:2611.05086, Sec. 6.1).
+          eint = 1.0 + amp * std::cos(wave_number * (coords.Xc<1>(i) - x1min));
           // Ring diffusion in x1-x2 plane
         } else if (iprob == 20) {
           const auto x = coords.Xc<1>(i);
