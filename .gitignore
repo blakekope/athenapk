@@ -35,6 +35,9 @@ compile_commands.json
 # jupyter notebook temp files
 .ipynb_checkpoints
 
+# Compiled Python code
+*.pyc
+
 # CMake Test files
 Testing
 
