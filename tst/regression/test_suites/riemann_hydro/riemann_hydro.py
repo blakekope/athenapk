@@ -108,9 +108,7 @@ def exact_riemann_profile(x, time, initial_state, gamma):
         pressure_ratio = p_star / p0
         if p_star > p0:
             ratio = (gamma - 1.0) / (gamma + 1.0)
-            return density * (pressure_ratio + ratio) / (
-                ratio * pressure_ratio + 1.0
-            )
+            return density * (pressure_ratio + ratio) / (ratio * pressure_ratio + 1.0)
         return density * pressure_ratio ** (1.0 / gamma)
 
     xi = (x - x0) / time
@@ -123,8 +121,7 @@ def exact_riemann_profile(x, time, initial_state, gamma):
     rho_star_l = star_density(rho_l, p_l)
     if p_star > p_l:
         shock_speed = u_l - a_l * np.sqrt(
-            (gamma + 1.0) / (2.0 * gamma) * p_star / p_l
-            + (gamma - 1.0) / (2.0 * gamma)
+            (gamma + 1.0) / (2.0 * gamma) * p_star / p_l + (gamma - 1.0) / (2.0 * gamma)
         )
         left_initial = left_domain & (xi < shock_speed)
         rho[left_initial], velocity[left_initial], pressure[left_initial] = (
@@ -146,17 +143,13 @@ def exact_riemann_profile(x, time, initial_state, gamma):
             p_l,
         )
         fan_sound = (
-            2.0 / (gamma + 1.0)
-            * (a_l + 0.5 * (gamma - 1.0) * (u_l - xi[left_fan]))
+            2.0 / (gamma + 1.0) * (a_l + 0.5 * (gamma - 1.0) * (u_l - xi[left_fan]))
         )
         velocity[left_fan] = (
-            2.0 / (gamma + 1.0)
-            * (a_l + 0.5 * (gamma - 1.0) * u_l + xi[left_fan])
+            2.0 / (gamma + 1.0) * (a_l + 0.5 * (gamma - 1.0) * u_l + xi[left_fan])
         )
         rho[left_fan] = rho_l * (fan_sound / a_l) ** (2.0 / (gamma - 1.0))
-        pressure[left_fan] = p_l * (fan_sound / a_l) ** (
-            2.0 * gamma / (gamma - 1.0)
-        )
+        pressure[left_fan] = p_l * (fan_sound / a_l) ** (2.0 * gamma / (gamma - 1.0))
 
     rho[left_star], velocity[left_star], pressure[left_star] = (
         rho_star_l,
@@ -167,8 +160,7 @@ def exact_riemann_profile(x, time, initial_state, gamma):
     rho_star_r = star_density(rho_r, p_r)
     if p_star > p_r:
         shock_speed = u_r + a_r * np.sqrt(
-            (gamma + 1.0) / (2.0 * gamma) * p_star / p_r
-            + (gamma - 1.0) / (2.0 * gamma)
+            (gamma + 1.0) / (2.0 * gamma) * p_star / p_r + (gamma - 1.0) / (2.0 * gamma)
         )
         right_initial = right_domain & (xi > shock_speed)
         rho[right_initial], velocity[right_initial], pressure[right_initial] = (
@@ -190,17 +182,13 @@ def exact_riemann_profile(x, time, initial_state, gamma):
             p_r,
         )
         fan_sound = (
-            2.0 / (gamma + 1.0)
-            * (a_r - 0.5 * (gamma - 1.0) * (u_r - xi[right_fan]))
+            2.0 / (gamma + 1.0) * (a_r - 0.5 * (gamma - 1.0) * (u_r - xi[right_fan]))
         )
         velocity[right_fan] = (
-            2.0 / (gamma + 1.0)
-            * (-a_r + 0.5 * (gamma - 1.0) * u_r + xi[right_fan])
+            2.0 / (gamma + 1.0) * (-a_r + 0.5 * (gamma - 1.0) * u_r + xi[right_fan])
         )
         rho[right_fan] = rho_r * (fan_sound / a_r) ** (2.0 / (gamma - 1.0))
-        pressure[right_fan] = p_r * (fan_sound / a_r) ** (
-            2.0 * gamma / (gamma - 1.0)
-        )
+        pressure[right_fan] = p_r * (fan_sound / a_r) ** (2.0 * gamma / (gamma - 1.0))
 
     rho[right_star], velocity[right_star], pressure[right_star] = (
         rho_star_r,

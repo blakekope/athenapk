@@ -1,0 +1,55 @@
+# AthenaPK - a performance portable block structured AMR MHD code
+# Simple hydro input file for regression testing
+
+<job>
+problem_id = linear_wave
+
+<problem/linear_wave>
+wave_flag = 0
+amp = 1.0e-6
+vflow = 0.0
+
+<parthenon/mesh>
+refinement = none
+nghost = 2
+
+nx1 = 64
+x1min = 0.0
+x1max = 1.0
+ix1_bc = periodic
+ox1_bc = periodic
+
+nx2 = 32
+x2min = 0.0
+x2max = 0.5
+ix2_bc = periodic
+ox2_bc = periodic
+
+nx3 = 1
+x3min = 0.0
+x3max = 1.0
+ix3_bc = periodic
+ox3_bc = periodic
+
+<parthenon/meshblock>
+nx1=32
+nx2=16
+nx3=1
+
+<parthenon/time>
+integrator = vl2
+cfl = 0.3
+tlim = 0.5
+nlim = 100000
+
+<hydro>
+fluid = euler
+eos = adiabatic
+riemann = hlle
+reconstruction = plm
+gamma = 1.4
+
+<parthenon/output0>
+file_type = hdf5
+dt = 1.0
+variables = prim

@@ -32,9 +32,9 @@ void ProblemGenerator(MeshBlock *pmb, ParameterInput *pin) {
   const auto By = pin->GetOrAddReal("problem/diffusion", "By", 0.0);
 
   const auto iprob = pin->GetInteger("problem/diffusion", "iprob");
-  PARTHENON_REQUIRE_THROWS(mhd_enabled || !(iprob == 0 || iprob == 1 || iprob == 2 ||
-                                            iprob == 10 || iprob == 11 || iprob == 20 ||
-                                            iprob == 40),
+  PARTHENON_REQUIRE_THROWS(mhd_enabled ||
+                               !(iprob == 0 || iprob == 1 || iprob == 2 || iprob == 10 ||
+                                 iprob == 11 || iprob == 20 || iprob == 40),
                            "Selected iprob for diffusion pgen requires MHD enabled.")
   Real t0 = 0.5;
   Real diff_coeff = 0.0;

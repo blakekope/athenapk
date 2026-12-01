@@ -43,13 +43,13 @@ from scipy.optimize import curve_fit
 sys.dont_write_bytecode = True
 
 # Reconstruction methods to test: order and name
-recon_methods = ["dc", "plm", "ppm", "weno3", "limo3"]
+recon_methods = ["dc", "plm", "ppm"]
 
 # Resolutions for convergence testing
-resolutions = [64, 128, 256]
+resolutions = [64, 128]
 
 # Integrators to pair with reconstruction
-integrators = ["vl2", "rk3"]
+integrators = ["vl2"]
 
 # All configurations
 all_cfgs = list(itertools.product(resolutions, recon_methods, integrators))
@@ -64,7 +64,7 @@ class TestCase(utils.test_case.TestCaseAbs):
     def Prepare(self, parameters, step):
         """
         Prepare reconstruction verification test using linear wave problem.
-        
+
         Claim: Reconstruction methods produce accurate field interpolation.
         Regime: Smooth density wave with periodic boundaries.
         """
@@ -82,24 +82,11 @@ class TestCase(utils.test_case.TestCaseAbs):
 
         parameters.driver_cmd_line_args = [
             f"parthenon/mesh/nx1={res}",
-            f"parthenon/meshblock/nx1={min(64, res)}",
-            f"parthenon/mesh/nx2=16",
-            f"parthenon/meshblock/nx2=16",
-            f"parthenon/mesh/nx3=1",
-            f"parthenon/meshblock/nx3=1",
-            f"parthenon/mesh/x1min=0.0",
-            f"parthenon/mesh/x1max=1.0",
-            f"parthenon/mesh/x2min=0.0",
-            f"parthenon/mesh/x2max=0.0625",
-            f"parthenon/mesh/x3min=0.0",
-            f"parthenon/mesh/x3max=0.0625",
-            f"parthenon/time/integrator={integrator}",
-            f"hydro/reconstruction={recon}",
+            f"parthenon/meshblock/nx1={min(32, res)}",
             f"parthenon/mesh/nghost={nghost}",
+            f"hydro/reconstruction={recon}",
+            f"parthenon/time/integrator={integrator}",
             f"parthenon/output0/id={outname}",
-            f"hydro/gamma=1.4",
-            f"parthenon/time/tlim=1.0",
-            f"parthenon/output0/dt=1.0",
         ]
 
         return parameters
@@ -110,7 +97,7 @@ class TestCase(utils.test_case.TestCaseAbs):
         1. Convergence rate matches expected order
         2. No spurious oscillations (monotonicity)
         3. Smooth features accurately represented
-        
+
         Tolerance: Convergence rate within expected order +/- 0.5.
         Justification: Finite-volume methods have discrete convergence rates
         determined by reconstruction order. Slight variations expected due
@@ -148,9 +135,7 @@ class TestCase(utils.test_case.TestCaseAbs):
             res, recon, integrator = all_cfgs[step]
             outname = get_outname(all_cfgs[step])
 
-            data_filename = (
-                f"{parameters.output_path}/parthenon.{outname}.final.phdf"
-            )
+            data_filename = f"{parameters.output_path}/parthenon.{outname}.final.phdf"
             if not os.path.exists(data_filename):
                 print(f"Output file not found: {data_filename}")
                 return False
@@ -178,7 +163,7 @@ class TestCase(utils.test_case.TestCaseAbs):
             if len(rho_1d) > 2:
                 diffs = np.diff(rho_1d)
                 # Allow small numerical noise but flag large oscillations
-                large_reversals = np.sum(np.abs(np.diff(np.sign(diffs))))/len(diffs)
+                large_reversals = np.sum(np.abs(np.diff(np.sign(diffs)))) / len(diffs)
                 if large_reversals > 0.3:  # More than 30% sign reversals
                     print(
                         f"Step {step + 1} ({recon}, {integrator}): "

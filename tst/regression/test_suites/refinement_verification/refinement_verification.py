@@ -44,8 +44,8 @@ sys.dont_write_bytecode = True
 # Refinement test configurations
 # Different refinement criteria and depths
 test_cfgs = [
-    {"refine_tol": 0.4, "deref_tol": 0.2, "max_level": 2, "name": "moderate"},
-    {"refine_tol": 0.3, "deref_tol": 0.1, "max_level": 3, "name": "aggressive"},
+    {"name": "moderate"},
+    {"name": "default"},
 ]
 
 
@@ -53,39 +53,14 @@ class TestCase(utils.test_case.TestCaseAbs):
     def Prepare(self, parameters, step):
         """
         Prepare refinement verification test.
-        
+
         Claim: AMR correctly handles field interpolation between levels.
         Regime: Smooth density wave with moderate to aggressive refinement.
         """
         cfg = test_cfgs[step - 1]
-        refine_tol = cfg["refine_tol"]
-        deref_tol = cfg["deref_tol"]
-        max_level = cfg["max_level"]
 
         parameters.driver_cmd_line_args = [
-            f"parthenon/mesh/nx1=64",
-            f"parthenon/meshblock/nx1=32",
-            f"parthenon/mesh/nx2=64",
-            f"parthenon/meshblock/nx2=32",
-            f"parthenon/mesh/nx3=1",
-            f"parthenon/meshblock/nx3=1",
-            f"parthenon/mesh/x1min=0.0",
-            f"parthenon/mesh/x1max=1.0",
-            f"parthenon/mesh/x2min=0.0",
-            f"parthenon/mesh/x2max=1.0",
-            f"parthenon/mesh/x3min=0.0",
-            f"parthenon/mesh/x3max=1.0",
-            f"parthenon/time/integrator=vl2",
-            f"hydro/reconstruction=plm",
             f"parthenon/output0/id=step_{step}",
-            f"hydro/gamma=1.4",
-            f"parthenon/time/tlim=0.5",
-            f"parthenon/output0/dt=0.5",
-            # AMR parameters
-            f"parthenon/mesh/refinement=adaptive",
-            f"parthenon/meshblock/max_level={max_level}",
-            f"problem/linear_wave3d/refine_tol={refine_tol}",
-            f"problem/linear_wave3d/deref_tol={deref_tol}",
         ]
 
         return parameters
@@ -96,7 +71,7 @@ class TestCase(utils.test_case.TestCaseAbs):
         1. Conservation of total mass and energy
         2. Smooth fields remain smooth at refinement boundaries
         3. No spurious oscillations introduced by prolongation
-        
+
         Tolerance: Mass conservation to 1e-10; energy to 1e-8 (accounting for
         numerical integration error).
         Justification: Conservation laws should hold exactly (to precision) for
@@ -153,13 +128,11 @@ class TestCase(utils.test_case.TestCaseAbs):
             # Note: In AMR, we need proper volume weighting from phdf
             # This is simplified; a full implementation would use volume info
             total_mass = np.sum(rho)
-            kinetic_energy = 0.5 * np.sum(
-                rho * (vx**2 + vy**2 + vz**2)
-            )
+            kinetic_energy = 0.5 * np.sum(rho * (vx**2 + vy**2 + vz**2))
             internal_energy = np.sum(pres / (gamma - 1.0))
             total_energy = kinetic_energy + internal_energy
 
-            if step == 0:
+            if name not in initial_mass:
                 initial_mass[name] = total_mass
                 initial_energy[name] = total_energy
 

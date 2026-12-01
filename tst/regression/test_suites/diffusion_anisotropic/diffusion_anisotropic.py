@@ -128,9 +128,9 @@ class TestCase(utils.test_case.TestCaseAbs):
             f"{parameters.output_path}/parthenon.periodic_sine.final.phdf"
         )
         # pressure and temperature correspond because of unitary density
-        sine = sine_file.GetComponents(
-            sine_file.Info["ComponentNames"], flatten=False
-        )["prim_pressure"].ravel()
+        sine = sine_file.GetComponents(sine_file.Info["ComponentNames"], flatten=False)[
+            "prim_pressure"
+        ].ravel()
         _, _, x = sine_file.GetVolumeLocations()
         x = x.ravel()
         if not np.all(np.isfinite(sine)) or np.min(sine) <= 0.0:
@@ -159,10 +159,7 @@ class TestCase(utils.test_case.TestCaseAbs):
             / BACKGROUND_DENSITY
         )
         spitzer_coefficient_code = (
-            SPITZER_COEFFICIENT_CGS
-            * CODE_LENGTH_CGS
-            * CODE_TIME_CGS
-            / code_energy_cgs
+            SPITZER_COEFFICIENT_CGS * CODE_LENGTH_CGS * CODE_TIME_CGS / code_energy_cgs
         )
         background_diffusivity = (
             spitzer_coefficient_code

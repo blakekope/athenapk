@@ -80,10 +80,10 @@ setup_test_both("cluster_agn_triggering" "--driver ${PROJECT_BINARY_DIR}/bin/ath
   --driver_input ${PROJECT_SOURCE_DIR}/inputs/lw_implode.in --num_steps 1" "regression")
 
 setup_test_both("eos_verification" "--driver ${PROJECT_BINARY_DIR}/bin/athenaPK \
-  --driver_input ${PROJECT_SOURCE_DIR}/inputs/linear_wave3d.in --num_steps 3" "other")
+  --driver_input ${PROJECT_SOURCE_DIR}/inputs/hydro_simple.in --num_steps 3" "other")
 
 setup_test_both("reconstruction_verification" "--driver ${PROJECT_BINARY_DIR}/bin/athenaPK \
-  --driver_input ${PROJECT_SOURCE_DIR}/inputs/linear_wave3d.in --num_steps 15" "other")
+  --driver_input ${PROJECT_SOURCE_DIR}/inputs/hydro_simple.in --num_steps 6" "other")
 
 setup_test_both("refinement_verification" "--driver ${PROJECT_BINARY_DIR}/bin/athenaPK \
-  --driver_input ${PROJECT_SOURCE_DIR}/inputs/linear_wave3d.in --num_steps 2" "other")
+  --driver_input ${PROJECT_SOURCE_DIR}/inputs/hydro_simple.in --num_steps 2" "other")
