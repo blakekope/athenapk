@@ -108,7 +108,8 @@ Review the completed tests for:
 
 ## 9. Report
 
-Produce a claim-to-test table containing:
+For each new test, document the following in a `specifications.md`
+file in the test directory:
 
 - test;
 - claim;
@@ -119,15 +120,3 @@ Produce a claim-to-test table containing:
 - red-phase result;
 - falsification result;
 - evidence class.
-
-If the new test required modification or creation of a test generator,
-create visualizations of the test appropriate for the quantities being verified.
-The simplest way to do this is to use the `yt` command line interface to generate
-slices or projections. More involved visualizations can also be created with a Python
-script using `yt`; any such scripts should be written to file for posterity.
-If the `yt` package cannot be found, ask the user to specify an environment before
-attempting installation.
-
-Detailed specifications for each test should be saved as `specifications.md` in the
-test's respective folder for easy human review. A comment about the model used to generate
-said file should be included at the top.
