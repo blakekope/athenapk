@@ -87,3 +87,15 @@ setup_test_both("reconstruction_verification" "--driver ${PROJECT_BINARY_DIR}/bi
 
 setup_test_both("refinement_verification" "--driver ${PROJECT_BINARY_DIR}/bin/athenaPK \
   --driver_input ${PROJECT_SOURCE_DIR}/inputs/hydro_simple.in --num_steps 2" "other")
+
+setup_test_both("mhd_divfree_verification" "--driver ${PROJECT_BINARY_DIR}/bin/athenaPK \
+  --driver_input ${PROJECT_SOURCE_DIR}/inputs/orszag_tang.in --num_steps 2" "other")
+
+setup_test_both("cooling_rate_verification" "--driver ${PROJECT_BINARY_DIR}/bin/athenaPK \
+  --driver_input ${PROJECT_SOURCE_DIR}/inputs/linear_wave3d.in --num_steps 4" "other")
+
+setup_test_both("timeint_convergence_verification" "--driver ${PROJECT_BINARY_DIR}/bin/athenaPK \
+  --driver_input ${PROJECT_SOURCE_DIR}/inputs/linear_wave3d.in --num_steps 16" "other")
+
+setup_test_both("boundary_condition_verification" "--driver ${PROJECT_BINARY_DIR}/bin/athenaPK \
+  --driver_input ${PROJECT_SOURCE_DIR}/inputs/linear_wave3d.in --num_steps 2" "other")
